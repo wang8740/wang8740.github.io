@@ -151,6 +151,10 @@ nav{gap:clamp(15px,2vw,28px)}
 #publications article p{max-width:80ch;text-wrap:pretty}
 #research-leadership p{max-width:80ch;text-wrap:pretty}
 #research-leadership p+p{margin-top:12px}
+#future-research{margin-top:24px}
+#future-research h3{color:var(--accent);font-size:22px;margin:0 0 8px}
+#cv a[href="https://chalianwar.github.io/"]{text-decoration:underline;text-decoration-color:#873c2766}
+#cv a[href="https://chalianwar.github.io/"]:hover{text-decoration-color:currentColor}
 html[lang=zh-CN] #research-leadership p{line-height:1.78}
 a.presentation{text-decoration:underline;text-decoration-color:#873c2766;text-underline-offset:3px}
 a.presentation:hover,a.presentation:focus-visible{text-decoration-color:currentColor}
