@@ -101,7 +101,8 @@ for(const zh of [false,true]) {
   }
   const pubIntro=t(papers.length+' published works, including conference papers, journal articles, workshops and Findings.','共 '+papers.length+' 篇已发表论文，涵盖会议、期刊、研讨会及 Findings。');
   subpage('publications',name+t(' | Publications in trustworthy AI and machine learning','｜学术论文与代表作'),
-    name+t(' — research in trustworthy AI, LLM alignment, distributed learning and healthcare. ','，研究可信人工智能、大模型对齐、分布式学习与医疗 AI。')+pubIntro,
+    t('Explore '+papers.length+' publications by Xinran Wang (王欣然) on AI and machine learning, including first-author work at ICLR (Oral), NeurIPS (Spotlight) and NAACL.',
+      name+'，研究可信人工智能、大模型对齐、分布式学习与医疗 AI。'+pubIntro),
     heading(t('Publications','学术论文'),pubIntro)+links+filters+'<ol class="papers">'+yearOrder.map(paper).join('\n')+'</ol>');
   const cvIntro=t('Senior AI Scientist at Optum, UnitedHealth Group. I earned my Ph.D. in Computer Science at the University of Minnesota in September 2026. My research focuses on trustworthy AI, language model post-training and human oversight.',
     '王欣然，2026 年 9 月获明尼苏达大学计算机科学博士学位，现任美国联合健康集团 Optum 资深 AI 科学家。研究可信人工智能、大语言模型后训练与人机协同决策。');
@@ -112,7 +113,8 @@ for(const zh of [false,true]) {
   const cvPapers='<section id="papers"><h2>'+t('Publications','学术论文')+'</h2><a href="'+pub+'">'+t('Search all '+papers.length+' publications','检索全部 '+papers.length+' 篇论文')+' →</a><ol class="compact">'+yearOrder.map(p=>'<li><a href="'+pub+'#'+p.id+'">'+esc(p.title)+'</a> <span>'+p.venue+' '+p.year+presentation(p)+'</span></li>').join('')+'</ol></section>';
   const cvTalks=readFileSync('includes/talks.'+(zh?'zh':'en')+'.html','utf8').trim();
   assert(cvTalks.startsWith('<section id="talks">') && cvTalks.includes('<dt>2026</dt>') && cvTalks.includes('<dt>2020</dt>'));
-  subpage('cv',name+t(' | Curriculum Vitae | Trustworthy AI','｜个人简历｜可信人工智能'),cvIntro,
+  subpage('cv',name+t(' | Curriculum Vitae | Trustworthy AI','｜个人简历｜可信人工智能'),
+    t('CV of Xinran Wang (王欣然), University of Minnesota PhD and Doctoral Dissertation Fellow. Research leadership, teaching, student mentoring and honors.',cvIntro),
     heading(t('Curriculum vitae','学术简历'),cvIntro)+'<div class="cv-actions">'+downloads+'<span>'+t('December 2026','2026 年 12 月版')+'</span></div>'+
     '<div class="textlinks"><a href="mailto:wang8740@umn.edu">wang8740@umn.edu</a><a href="'+scholar+'">Google Scholar</a><a href="'+pub+'">'+t('Publications','论文目录')+'</a></div>'+
     history+section('awards')+cvPapers+section('research-leadership')+section('teaching')+cvTalks+section('leadership'));
