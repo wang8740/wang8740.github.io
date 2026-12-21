@@ -149,6 +149,11 @@ nav{gap:clamp(15px,2vw,28px)}
 .mentoring{border-top:1px solid var(--line)}
 #teaching dd div,#cv dd div{max-width:80ch;text-wrap:pretty}
 #publications article p{max-width:80ch;text-wrap:pretty}
+#research-leadership p{max-width:80ch;text-wrap:pretty}
+#research-leadership p+p{margin-top:12px}
+html[lang=zh-CN] #research-leadership p{line-height:1.78}
+a.presentation{text-decoration:underline;text-decoration-color:#873c2766;text-underline-offset:3px}
+a.presentation:hover,a.presentation:focus-visible{text-decoration-color:currentColor}
 #about .identity div{text-wrap:balance}
 @media(max-width:570px){
   .features a{width:fit-content}

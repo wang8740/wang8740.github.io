@@ -15,6 +15,13 @@ for(const p of papers) {
 }
 const yearOrder=papers.slice().sort((a,b)=>b.year-a.year);
 const esc=v=>String(v).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
+function presentation(p,markdown=false) {
+  if(!p.distinction) return '';
+  if(!p.presentationUrl) return ' · '+p.distinction;
+  const [format,...details]=p.distinction.split(' · ');
+  const link=markdown?'['+format+']('+p.presentationUrl+')':'<a class="presentation" href="'+esc(p.presentationUrl)+'">'+esc(format)+'</a>';
+  return ' · '+[link,...details].join(' · ');
+}
 const enPDF='/Xinran_Wang_CV.pdf', zhPDF='/Xinran_Wang_CV_zh.pdf';
 const dissertation='Customizable Alignment of Large Language Models: User-Specified Safety Detection, Value Palettes, and Risk Calibration';
 const honors=[
@@ -88,7 +95,7 @@ for(const zh of [false,true]) {
   const filters='<div hidden class="filters" role="search"><label>'+t('Search publications','搜索论文')+'<input type="search" autocomplete="off" placeholder="'+t('Title, author, venue or year','标题、作者、主题、会议或年份')+'"></label><label><input type="checkbox"> '+t('First author only','只看第一作者')+'</label><output aria-live="polite"></output><button type="button" hidden>'+t('Reset','重置')+'</button></div>';
   function paper(p){
     const names=p.authors.map(a=>a==='Xinran Wang'?'<b>Xinran Wang</b>':esc(a)).join(', ');
-    const distinction=p.distinction?' · '+p.distinction:'';
+    const distinction=presentation(p);
     return '<li id="'+p.id+'" data-first="'+(p.authors[0]==='Xinran Wang')+'" data-terms="'+esc(p.zh)+'"><div class="pub-meta">'+p.venue+' '+p.year+distinction+'</div><h3><a href="'+esc(p.url)+'" lang="en">'+esc(p.title)+'</a></h3><p class="authors">'+names+'</p>'+
       (p.doi?'<a class="doi" href="https://doi.org/'+p.doi+'">doi.org/'+p.doi+'</a>':'')+'</li>';
   }
@@ -102,13 +109,13 @@ for(const zh of [false,true]) {
   const history=section('cv').replace('</dl>',row('2016–18',t('Management Trainee · Shanghai Pudong Development Bank','总行管理培训生 · 上海浦东发展银行'),t('Worked in corporate banking, credit cards and financial markets, including risk analysis.','参与公司银行、信用卡及金融市场业务，开展风险分析。'))+row('2010',t('Exchange student · Queen’s University','交换生 · 加拿大女王大学'),t('School of Business, Kingston, Canada.','加拿大金斯顿，商学院。'))+'</dl>')
     .replace('<div class="row"><dt>2016 / 2012',row('2019',t('Algorithms and Software Engineer · Kolmostar','算法与软件工程师 · Kolmostar'),t('Developed tools for chip failure analysis and antenna anomaly detection using satellite signals.','利用卫星信号开发芯片故障分析与天线异常检测工具。'))+'<div class="row"><dt>2016 / 2012')
     .replace('</section>','<p class="thesis"><strong>'+t('Ph.D. dissertation','博士论文')+'</strong><br><span lang="en">'+dissertation+'</span></p></section>');
-  const cvPapers='<section id="papers"><h2>'+t('Publications','学术论文')+'</h2><a href="'+pub+'">'+t('Search all '+papers.length+' publications','检索全部 '+papers.length+' 篇论文')+' →</a><ol class="compact">'+yearOrder.map(p=>'<li><a href="'+pub+'#'+p.id+'">'+esc(p.title)+'</a> <span>'+p.venue+' '+p.year+(p.distinction?' · '+p.distinction:'')+'</span></li>').join('')+'</ol></section>';
+  const cvPapers='<section id="papers"><h2>'+t('Publications','学术论文')+'</h2><a href="'+pub+'">'+t('Search all '+papers.length+' publications','检索全部 '+papers.length+' 篇论文')+' →</a><ol class="compact">'+yearOrder.map(p=>'<li><a href="'+pub+'#'+p.id+'">'+esc(p.title)+'</a> <span>'+p.venue+' '+p.year+presentation(p)+'</span></li>').join('')+'</ol></section>';
   const cvTalks=readFileSync('includes/talks.'+(zh?'zh':'en')+'.html','utf8').trim();
   assert(cvTalks.startsWith('<section id="talks">') && cvTalks.includes('<dt>2026</dt>') && cvTalks.includes('<dt>2020</dt>'));
   subpage('cv',name+t(' | Curriculum Vitae | Trustworthy AI','｜个人简历｜可信人工智能'),cvIntro,
     heading(t('Curriculum vitae','学术简历'),cvIntro)+'<div class="cv-actions">'+downloads+'<span>'+t('December 2026','2026 年 12 月版')+'</span></div>'+
     '<div class="textlinks"><a href="mailto:wang8740@umn.edu">wang8740@umn.edu</a><a href="'+scholar+'">Google Scholar</a><a href="'+pub+'">'+t('Publications','论文目录')+'</a></div>'+
-    history+section('awards')+cvPapers+section('teaching')+cvTalks+section('leadership'));
+    history+section('awards')+cvPapers+section('research-leadership')+section('teaching')+cvTalks+section('leadership'));
 }
 const urls=[...files.keys(),enPDF,zhPDF];
 const target=path=>'dist'+path+(path.endsWith('/')?'index.html':'');
@@ -116,6 +123,9 @@ rmSync('dist',{recursive:true,force:true});
 cpSync('public','dist',{recursive:true});
 for(const url of [enPDF,zhPDF])assert.equal(readFileSync(target(url)).subarray(0,5).toString(),'%PDF-');
 for(const [path,html] of files) {
+  for(const p of papers.filter(p=>p.presentationUrl)) {
+    assert(html.includes('href="'+p.presentationUrl+'"'),path+' missing presentation link for '+p.id);
+  }
   unique(Array.from(html.matchAll(/ id="([^"]+)"/g),m=>m[1]));
   assert(html.includes('href="'+root+path+'" rel="canonical"'));
   for(const [,ref] of html.matchAll(/(?:href|src)="([^"]+)"/g)){
@@ -130,6 +140,7 @@ for(const [path,html] of files) {
 }
 writeFileSync('dist/robots.txt','User-agent: *\nAllow: /\n\nSitemap: '+root+'/sitemap.xml\n');
 writeFileSync('dist/sitemap.xml','<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'+urls.map(path=>'  <url><loc>'+root+path+'</loc></url>').join('\n')+'\n</urlset>\n');
+const leadershipText=path=>htmlText(files.get(path).match(/<section id="research-leadership">[\s\S]*?<\/h2>([\s\S]+?)<\/section>/)[1]);
 const facts=[
   '# Xinran Wang (王欣然)','',
   '> Senior AI Scientist at Optum, UnitedHealth Group. Ph.D. in Computer Science, University of Minnesota, September 2026. Research in trustworthy AI, large language model post-training for alignment, statistical risk assessment, human oversight and healthcare AI.',
@@ -141,9 +152,10 @@ const facts=[
   '## Selected honors and fellowships','',...honors.map(h=>'- '+h),
   '', '[Fellowship details from the University of Minnesota Graduate School](https://grad.umn.edu/funding/current-students/doctoral-dissertation-fellowship)',
   '', '## Dissertation nomination','', 'In 2026, Minnesota Computer Science and Engineering recommended her dissertation for the ACM Doctoral Dissertation Award. This was a nomination only.','',
+  '## Research independence and leadership / 独立科研与学术领导力','',leadershipText('/'),'',leadershipText('/zh/'),'',
   '## Teaching and advising','', 'Teaching assistant for five statistics courses at Minnesota. Guest lecture in CSCI 8735 and teaching materials for generative AI. Mentored four master’s students and about five undergraduates at Minnesota, and three undergraduates at ITU in Pakistan.','',
   '## Publications','',papers.length+' publications including journals, conferences, workshops and Findings. The first three below are selected first-author works.','',
-  ...papers.map(p=>'- ['+p.title+']('+p.url+') — '+p.venue+' '+p.year+(p.distinction?' · '+p.distinction:'')), ''
+  ...papers.map(p=>'- ['+p.title+']('+p.url+') — '+p.venue+' '+p.year+presentation(p,true)), ''
 ];
 writeFileSync('dist/llms.txt',facts.join('\n'));
 console.log(files.size+' static pages, '+papers.length+' publications, 2 CVs and discovery files checked.');
