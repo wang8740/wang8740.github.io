@@ -39,6 +39,7 @@ const known=['Trustworthy AI','Large language model post-training','AI alignment
 const education=['Ph.D. in Computer Science, University of Minnesota (September 2026)','M.S. in Statistics, University of Minnesota (2021)','Master’s in Economics, Tsinghua University (2016)','Bachelor’s in Economics, Tsinghua University (2012)'];
 const identity={'@type':'Person','@id':root+'/#person',name:'Xinran Wang',alternateName:'王欣然',givenName:'Xinran',familyName:'Wang',url:root+'/',image:root+'/profile-photo.jpg',jobTitle:'Senior AI Scientist',worksFor:{'@type':'Organization',name:'Optum',parentOrganization:{'@type':'Organization',name:'UnitedHealth Group'}},alumniOf:schools.map(name=>({'@type':'CollegeOrUniversity',name})),hasCredential:education.map(name=>({'@type':'EducationalOccupationalCredential',name})),award:honors,knowsAbout:known,sameAs:scholarLinks};
 const zhProfileUpdated='2026-12-21';
+const zhPages=new Set(['/zh/','/zh/cv/','/zh/publications/']);
 const zhProfilePaths=new Set(['/zh/','/zh/cv/']);
 const profileSources=[
   'https://www.linkedin.com/posts/chalianwar_today-xinran-wang-passed-the-final-defense-activity-7501682265173876736-BAMA',
@@ -49,10 +50,8 @@ const files=new Map();
 function metadata({zh,kind,title,description,url}) {
   const lang=zh?'zh-CN':'en',profile=kind==='home';
   const data={'@context':'https://schema.org','@type':profile?'ProfilePage':kind==='cv'?'AboutPage':'CollectionPage','@id':url+'#page',url,name:title,description,inLanguage:lang};
-  if (zhProfilePaths.has(url.slice(root.length))) {
-    data.dateModified=zhProfileUpdated;
-    data.citation=profileSources;
-  }
+  if(zh) data.dateModified=zhProfileUpdated;
+  if(zh && (profile || kind==='cv')) data.citation=profileSources;
   if(profile) data.mainEntity={...identity,description};
   else if(kind==='cv') {
     data.mainEntity=identity;
@@ -66,7 +65,8 @@ function metadata({zh,kind,title,description,url}) {
         isPartOf:{'@type':'CreativeWork',name:p.venue+' '+p.year}}
     }))};
   }
-  return '<meta name="author" content="Xinran Wang 王欣然">\n'+Object.entries({
+  const update=zh ? '<meta name="dateUpdate" content="'+zhProfileUpdated+'">\n' : '';
+  return update+'<meta name="author" content="Xinran Wang 王欣然">\n'+Object.entries({
     'og:title':title,'og:description':description,'og:image':root+'/profile-photo.jpg','og:image:alt':'Xinran Wang 王欣然',
     'og:url':url,'og:type':profile?'profile':'website','og:locale':zh?'zh_CN':'en_US','og:locale:alternate':zh?'en_US':'zh_CN'
   }).map(([name,v])=>'<meta property="'+name+'" content="'+esc(v)+'">').join('\n')+
@@ -124,7 +124,7 @@ for(const zh of [false,true]) {
   const cvPapers='<section id="papers"><h2>'+t('Publications','学术论文')+'</h2><a href="'+pub+'">'+t('Search all '+papers.length+' publications','检索全部 '+papers.length+' 篇论文')+' →</a><ol class="compact">'+yearOrder.map(p=>'<li><a href="'+pub+'#'+p.id+'">'+esc(p.title)+'</a> <span>'+p.venue+' '+p.year+presentation(p)+'</span></li>').join('')+'</ol></section>';
   const cvTalks=readFileSync('includes/talks.'+(zh?'zh':'en')+'.html','utf8').trim();
   assert(cvTalks.startsWith('<section id="talks">') && cvTalks.includes('<dt>2026</dt>') && cvTalks.includes('<dt>2020</dt>'));
-  subpage('cv',name+t(' | Curriculum Vitae | Trustworthy AI','｜学术简历｜明尼苏达大学计算机科学博士 · 可信人工智能'),
+  subpage('cv',name+t(' | Curriculum Vitae | Trustworthy AI','｜学术简历｜明尼苏达大学计算机博士'),
     t('CV of Xinran Wang (王欣然), University of Minnesota PhD and Doctoral Dissertation Fellow. Research leadership, teaching, student mentoring and honors.',cvIntro),
     heading(t('Curriculum vitae','学术简历'),cvIntro)+'<div class="cv-actions">'+downloads+'<span>'+t('December 2026','2026 年 12 月版')+'</span></div>'+
     '<div class="textlinks"><a href="mailto:wang8740@umn.edu">wang8740@umn.edu</a><a href="'+scholar+'">Google Scholar</a><a href="'+pub+'">'+t('Publications','论文目录')+'</a></div>'+
@@ -138,6 +138,10 @@ for(const url of [enPDF,zhPDF])assert.equal(readFileSync(target(url)).subarray(0
 for(const [path,html] of files) {
   for(const p of papers.filter(p=>p.presentationUrl)) {
     assert(html.includes('href="'+p.presentationUrl+'"'),path+' missing presentation link for '+p.id);
+  }
+  if(zhPages.has(path)) {
+    assert(html.includes('name="dateUpdate" content="'+zhProfileUpdated+'"'));
+    assert([...htmlText(html.match(/<title>(.+?)<\/title>/)[1])].length<=32,path+' title exceeds 32 characters');
   }
   if(zhProfilePaths.has(path)) {
     for(const source of profileSources) assert(html.includes('href="'+source+'"'),path+' missing profile source '+source);
@@ -155,7 +159,7 @@ for(const [path,html] of files) {
   writeFileSync(target(path),html);
 }
 writeFileSync('dist/robots.txt','User-agent: *\nAllow: /\n\nSitemap: '+root+'/sitemap.xml\n');
-writeFileSync('dist/sitemap.xml','<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'+urls.map(path=>'  <url><loc>'+root+path+'</loc>'+(zhProfilePaths.has(path)?'<lastmod>'+zhProfileUpdated+'</lastmod>':'')+'</url>').join('\n')+'\n</urlset>\n');
+writeFileSync('dist/sitemap.xml','<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'+urls.map(path=>'  <url><loc>'+root+path+'</loc>'+(zhPages.has(path)?'<lastmod>'+zhProfileUpdated+'</lastmod>':'')+'</url>').join('\n')+'\n</urlset>\n');
 const leadershipText=path=>htmlText(files.get(path).match(/<section id="research-leadership">[\s\S]*?<\/h2>([\s\S]+?)<\/section>/)[1]);
 const facts=[
   '# Xinran Wang (王欣然)','',
