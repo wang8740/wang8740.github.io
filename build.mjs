@@ -4,12 +4,15 @@ import {dirname} from 'node:path';
 
 const root='https://wang8740.github.io';
 const scholar='https://scholar.google.com/citations?user=u8gID6EAAAAJ';
-const scholarLinks=[scholar,'https://github.com/wang8740','https://www.linkedin.com/in/wang-xinran/'];
+const orcid='https://orcid.org/0000-0003-1120-8248';
+const scholarLinks=[scholar,'https://github.com/wang8740','https://www.linkedin.com/in/wang-xinran/',orcid];
 const papers=JSON.parse(readFileSync('publications.json','utf8'));
 const unique=items=>assert.equal(new Set(items).size,items.length);
 unique(papers.map(p=>p.id));
 unique(papers.map(p=>p.title));
+unique(papers.filter(p=>p.doi).map(p=>p.doi.toLowerCase()));
 for(const p of papers) {
+  assert(p.authors.every(a=>!/[{}\\]/.test(a)),p.id);
   assert(p.authors.includes('Xinran Wang') && /^https:/.test(p.url) && /^\d{4}$/.test(p.year));
   assert(/^[a-z][a-z-]+$/.test(p.id));
 }
@@ -37,10 +40,10 @@ const honors=[
 const schools=['University of Minnesota','Tsinghua University'];
 const known=['Trustworthy AI','Large language model post-training','AI alignment','Risk assessment','Human oversight','AI for healthcare','Collaborative learning'];
 const education=['Ph.D. in Computer Science, University of Minnesota (September 2026)','M.S. in Statistics, University of Minnesota (2021)','Master’s in Economics, Tsinghua University (2016)','Bachelor’s in Economics, Tsinghua University (2012)'];
-const identity={'@type':'Person','@id':root+'/#person',name:'Xinran Wang',alternateName:'王欣然',givenName:'Xinran',familyName:'Wang',url:root+'/',image:root+'/profile-photo.jpg',jobTitle:'Senior AI Scientist',worksFor:{'@type':'Organization',name:'Optum',parentOrganization:{'@type':'Organization',name:'UnitedHealth Group'}},alumniOf:schools.map(name=>({'@type':'CollegeOrUniversity',name})),hasCredential:education.map(name=>({'@type':'EducationalOccupationalCredential',name})),award:honors,knowsAbout:known,sameAs:scholarLinks};
+const identity={'@type':'Person','@id':root+'/#person',name:'Xinran Wang',alternateName:'王欣然',givenName:'Xinran',familyName:'Wang',url:root+'/',image:root+'/profile-photo.jpg',jobTitle:'Senior AI Scientist',worksFor:{'@type':'Organization',name:'Optum',parentOrganization:{'@type':'Organization',name:'UnitedHealth Group'}},alumniOf:schools.map(name=>({'@type':'CollegeOrUniversity',name})),hasCredential:education.map(name=>({'@type':'EducationalOccupationalCredential',name})),award:honors,knowsAbout:known,identifier:{'@type':'PropertyValue',propertyID:'ORCID',value:orcid.split('/').at(-1),url:orcid},sameAs:scholarLinks};
 const zhProfileUpdated='2026-12-21';
 const zhPages=new Set(['/zh/','/zh/cv/','/zh/publications/']);
-const zhProfilePaths=new Set(['/zh/','/zh/cv/']);
+const profilePaths=new Set(['/','/cv/','/zh/','/zh/cv/']);
 const profileSources=[
   'https://www.linkedin.com/posts/chalianwar_today-xinran-wang-passed-the-final-defense-activity-7501682265173876736-BAMA',
   'https://chalianwar.github.io/lab/',
@@ -51,7 +54,7 @@ function metadata({zh,kind,title,description,url}) {
   const lang=zh?'zh-CN':'en',profile=kind==='home';
   const data={'@context':'https://schema.org','@type':profile?'ProfilePage':kind==='cv'?'AboutPage':'CollectionPage','@id':url+'#page',url,name:title,description,inLanguage:lang};
   if(zh) data.dateModified=zhProfileUpdated;
-  if(zh && (profile || kind==='cv')) data.citation=profileSources;
+  if(profile || kind==='cv') data.citation=profileSources;
   if(profile) data.mainEntity={...identity,description};
   else if(kind==='cv') {
     data.mainEntity=identity;
@@ -66,7 +69,7 @@ function metadata({zh,kind,title,description,url}) {
     }))};
   }
   const update=zh ? '<meta name="dateUpdate" content="'+zhProfileUpdated+'">\n' : '';
-  return update+'<meta name="author" content="Xinran Wang 王欣然">\n'+Object.entries({
+  return update+'<link rel="me" href="'+orcid+'">\n<meta name="author" content="Xinran Wang 王欣然">\n'+Object.entries({
     'og:title':title,'og:description':description,'og:image':root+'/profile-photo.jpg','og:image:alt':'Xinran Wang 王欣然',
     'og:url':url,'og:type':profile?'profile':'website','og:locale':zh?'zh_CN':'en_US','og:locale:alternate':zh?'en_US':'zh_CN'
   }).map(([name,v])=>'<meta property="'+name+'" content="'+esc(v)+'">').join('\n')+
@@ -102,12 +105,13 @@ for(const zh of [false,true]) {
   let downloads=raw.match(/<div class="downloads">[\s\S]*?<\/div>/)[0].replace(/<a class="cv-web".*?<\/a>/,'');
   if(!zh) downloads=downloads.replace('</div>','<a href="/Xinran_Wang_CV_zh.pdf" download="Xinran_Wang_CV_zh.pdf" lang="zh-CN">中文简历 PDF</a></div>');
   const heading=(label,description)=>'<div class="page-heading"><a class="byline" href="'+home+'">'+name+'</a><h1>'+label+'</h1><p>'+description+'</p></div>';
-  const links='<div class="textlinks"><a href="'+scholar+'">Google Scholar</a><a href="'+cv+'">'+t('Academic CV','学术简历')+'</a></div>';
+  const links='<div class="textlinks"><a href="'+scholar+'">Google Scholar</a><a href="'+orcid+'" rel="me">ORCID</a><a href="'+cv+'">'+t('Academic CV','学术简历')+'</a></div>';
   const filters='<div hidden class="filters" role="search"><label>'+t('Search publications','搜索论文')+'<input type="search" autocomplete="off" placeholder="'+t('Title, author, venue or year','标题、作者、主题、会议或年份')+'"></label><label><input type="checkbox"> '+t('First author only','只看第一作者')+'</label><output aria-live="polite"></output><button type="button" hidden>'+t('Reset','重置')+'</button></div>';
+  const firstCredit=p=>p.authors[0]==='Xinran Wang'?t(' · First author',' · 第一作者'):'';
   function paper(p){
     const names=p.authors.map(a=>a==='Xinran Wang'?'<b>Xinran Wang</b>':esc(a)).join(', ');
     const distinction=presentation(p);
-    return '<li id="'+p.id+'" data-first="'+(p.authors[0]==='Xinran Wang')+'" data-terms="'+esc(p.zh)+'"><div class="pub-meta">'+p.venue+' '+p.year+distinction+'</div><h3><a href="'+esc(p.url)+'" lang="en">'+esc(p.title)+'</a></h3><p class="authors">'+names+'</p>'+
+    return '<li id="'+p.id+'" data-first="'+(p.authors[0]==='Xinran Wang')+'" data-terms="'+esc(p.zh)+'"><div class="pub-meta">'+p.venue+' '+p.year+distinction+firstCredit(p)+'</div><h3><a href="'+esc(p.url)+'" lang="en">'+esc(p.title)+'</a></h3><p class="authors">'+names+'</p>'+
       (p.doi?'<a class="doi" href="https://doi.org/'+p.doi+'">doi.org/'+p.doi+'</a>':'')+'</li>';
   }
   const pubIntro=t(papers.length+' published works, including conference papers, journal articles, workshops and Findings.','共 '+papers.length+' 篇已发表论文，涵盖会议、期刊、研讨会及 Findings。');
@@ -121,13 +125,13 @@ for(const zh of [false,true]) {
   const history=section('cv').replace('</dl>',row('2016–18',t('Management Trainee · Shanghai Pudong Development Bank','总行管理培训生 · 上海浦东发展银行'),t('Worked in corporate banking, credit cards and financial markets, including risk analysis.','参与公司银行、信用卡及金融市场业务，开展风险分析。'))+row('2010',t('Exchange student · Queen’s University','交换生 · 加拿大女王大学'),t('School of Business, Kingston, Canada.','加拿大金斯顿，商学院。'))+'</dl>')
     .replace('<div class="row"><dt>2016 / 2012',row('2019',t('Algorithms and Software Engineer · Kolmostar','算法与软件工程师 · Kolmostar'),t('Developed tools for chip failure analysis and antenna anomaly detection using satellite signals.','利用卫星信号开发芯片故障分析与天线异常检测工具。'))+'<div class="row"><dt>2016 / 2012')
     .replace('</section>','<p class="thesis"><strong>'+t('Ph.D. dissertation','博士论文')+'</strong><br><span lang="en">'+dissertation+'</span></p></section>');
-  const cvPapers='<section id="papers"><h2>'+t('Publications','学术论文')+'</h2><a href="'+pub+'">'+t('Search all '+papers.length+' publications','检索全部 '+papers.length+' 篇论文')+' →</a><ol class="compact">'+yearOrder.map(p=>'<li><a href="'+pub+'#'+p.id+'">'+esc(p.title)+'</a> <span>'+p.venue+' '+p.year+presentation(p)+'</span></li>').join('')+'</ol></section>';
+  const cvPapers='<section id="papers"><h2>'+t('Publications','学术论文')+'</h2><a href="'+pub+'">'+t('Search all '+papers.length+' publications','检索全部 '+papers.length+' 篇论文')+' →</a><ol class="compact">'+yearOrder.map(p=>'<li><a href="'+pub+'#'+p.id+'">'+esc(p.title)+'</a> <span>'+p.venue+' '+p.year+presentation(p)+firstCredit(p)+'</span></li>').join('')+'</ol></section>';
   const cvTalks=readFileSync('includes/talks.'+(zh?'zh':'en')+'.html','utf8').trim();
   assert(cvTalks.startsWith('<section id="talks">') && cvTalks.includes('<dt>2026</dt>') && cvTalks.includes('<dt>2020</dt>'));
   subpage('cv',name+t(' | Curriculum Vitae | Trustworthy AI','｜学术简历｜明尼苏达大学计算机博士'),
     t('CV of Xinran Wang (王欣然), University of Minnesota PhD and Doctoral Dissertation Fellow. Research leadership, teaching, student mentoring and honors.',cvIntro),
     heading(t('Curriculum vitae','学术简历'),cvIntro)+'<div class="cv-actions">'+downloads+'<span>'+t('December 2026','2026 年 12 月版')+'</span></div>'+
-    '<div class="textlinks"><a href="mailto:wang8740@umn.edu">wang8740@umn.edu</a><a href="'+scholar+'">Google Scholar</a><a href="'+pub+'">'+t('Publications','论文目录')+'</a></div>'+
+    '<div class="textlinks"><a href="mailto:wang8740@umn.edu">wang8740@umn.edu</a><a href="'+scholar+'">Google Scholar</a><a href="'+orcid+'" rel="me">ORCID</a><a href="'+pub+'">'+t('Publications','论文目录')+'</a></div>'+
     history+section('awards')+cvPapers+section('research-leadership')+section('teaching')+cvTalks+section('leadership'));
 }
 const urls=[...files.keys(),enPDF,zhPDF];
@@ -143,7 +147,8 @@ for(const [path,html] of files) {
     assert(html.includes('name="dateUpdate" content="'+zhProfileUpdated+'"'));
     assert([...htmlText(html.match(/<title>(.+?)<\/title>/)[1])].length<=32,path+' title exceeds 32 characters');
   }
-  if(zhProfilePaths.has(path)) {
+  assert(html.includes('href="'+orcid+'" rel="me"'),path+' missing ORCID link');
+  if(profilePaths.has(path)) {
     for(const source of profileSources) assert(html.includes('href="'+source+'"'),path+' missing profile source '+source);
   }
   unique(Array.from(html.matchAll(/ id="([^"]+)"/g),m=>m[1]));
@@ -167,7 +172,7 @@ const facts=[
   '', '王欣然，清华大学经济学学士、硕士，明尼苏达大学统计学硕士、计算机科学博士（2026 年 9 月）。研究可信人工智能、大语言模型后训练、价值对齐与风险评估。入选西雅图 Rising Stars in EECS，获明尼苏达大学博士论文奖学金、3M 奖学金、IEEE BigData 最佳学生论文奖（合著）及清华大学优秀毕业生和优秀硕士学位论文荣誉。','',
   '## Public profiles and CVs (December 2026)','',
   ...urls.map((path,i)=>'- ['+['Profile','Publications','Academic CV','中文主页','论文目录','中文简历','CV in English (PDF)','中文简历（PDF）'][i]+']('+root+path+')'),
-  '- [Google Scholar]('+scholar+')','- [GitHub]('+scholarLinks[1]+')','- [LinkedIn]('+scholarLinks[2]+')','',
+  '- [ORCID '+orcid.split('/').at(-1)+']('+orcid+')','- [Google Scholar]('+scholar+')','- [GitHub]('+scholarLinks[1]+')','- [LinkedIn]('+scholarLinks[2]+')','',
   '## Education','',...education.map(e=>'- '+e),'- Dissertation: '+dissertation,'',
   '## Selected honors and fellowships','',...honors.map(h=>'- '+h),
   '', '[Fellowship details from the University of Minnesota Graduate School](https://grad.umn.edu/funding/current-students/doctoral-dissertation-fellowship)',
@@ -176,7 +181,7 @@ const facts=[
   '[博士答辩与研究贡献 · Ali Anwar]('+profileSources[0]+') · [DMLSys 实验室毕业生]('+profileSources[1]+') · [明尼苏达大学研究生院博士论文奖学金获奖名单]('+profileSources[2]+')','',
   '## Teaching and advising','', 'Teaching assistant for five statistics courses at Minnesota. Guest lecture in CSCI 8735 and teaching materials for generative AI. Mentored four master’s students and about five undergraduates at Minnesota, and three undergraduates at ITU in Pakistan.','',
   '## Publications','',papers.length+' publications including journals, conferences, workshops and Findings. The first three below are selected first-author works.','',
-  ...papers.map(p=>'- ['+p.title+']('+p.url+') — '+p.venue+' '+p.year+presentation(p,true)), ''
+  ...papers.map(p=>'- ['+p.title+']('+p.url+') — '+p.venue+' '+p.year+presentation(p,true)+(p.authors[0]==='Xinran Wang'?' · First author / 第一作者':'')+'\n  '+p.authors.join(', ')+(p.doi?' · [DOI](https://doi.org/'+p.doi+')':'')), ''
 ];
 writeFileSync('dist/llms.txt',facts.join('\n'));
 console.log(files.size+' static pages, '+papers.length+' publications, 2 CVs and discovery files checked.');

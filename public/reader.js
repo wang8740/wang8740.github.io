@@ -56,7 +56,7 @@ if(filters){
   const input=filters.querySelector('input[type=search]'), first=filters.querySelector('input[type=checkbox]');
   const reset=filters.querySelector('button'), output=filters.querySelector('output');
   const normalize=s=>s.normalize('NFKC').toLowerCase().replace(/[\p{P}\s]+/gu,'');
-  const entries=[...document.querySelectorAll('.papers li')].map(el=>({el,key:normalize(el.textContent+' '+el.dataset.terms)}));
+  const entries=[...document.querySelectorAll('.papers li')].map(el=>({el,key:normalize(el.textContent+' '+el.dataset.terms+' 王欣然')}));
   function filter(){
     const terms=input.value.trim().split(/\s+/).map(normalize);
     let n=0;

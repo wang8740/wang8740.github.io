@@ -317,7 +317,7 @@ html[lang=zh-CN][data-face=kai] main :is(p,dd,li){font-size:18px}
 }
 @media(max-width:366px){
   nav{gap:8px}
-  .contacts{display:grid;grid-template-columns:auto auto auto}
+  .contacts{display:grid;grid-template-columns:repeat(4,max-content)}
   .contacts a:first-child{grid-column:1/-1}
   .record .features{display:flex;flex-direction:column;gap:3px}
   .downloads .cv-web{font-size:13px}
@@ -344,4 +344,12 @@ html[lang=zh-CN][data-face=kai] main :is(p,dd,li){font-size:18px}
 @media(max-width:366px){
   .contacts{justify-content:flex-start}
   #about .contacts{column-gap:18px}
+}
+
+.source-note{margin:6px 0 0;font-size:.9em}
+.source-note summary{cursor:pointer;color:var(--accent);width:fit-content}
+.source-note p{margin:6px 0 0}
+@media(max-width:424px){
+  #about .contacts{display:grid;grid-template-columns:repeat(4,max-content);justify-content:start;gap:5px clamp(10px,4vw,18px)}
+  #about .contacts a:first-child{grid-column:1/-1}
 }
