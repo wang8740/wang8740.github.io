@@ -38,10 +38,21 @@ const schools=['University of Minnesota','Tsinghua University'];
 const known=['Trustworthy AI','Large language model post-training','AI alignment','Risk assessment','Human oversight','AI for healthcare','Collaborative learning'];
 const education=['Ph.D. in Computer Science, University of Minnesota (September 2026)','M.S. in Statistics, University of Minnesota (2021)','Master’s in Economics, Tsinghua University (2016)','Bachelor’s in Economics, Tsinghua University (2012)'];
 const identity={'@type':'Person','@id':root+'/#person',name:'Xinran Wang',alternateName:'王欣然',givenName:'Xinran',familyName:'Wang',url:root+'/',image:root+'/profile-photo.jpg',jobTitle:'Senior AI Scientist',worksFor:{'@type':'Organization',name:'Optum',parentOrganization:{'@type':'Organization',name:'UnitedHealth Group'}},alumniOf:schools.map(name=>({'@type':'CollegeOrUniversity',name})),hasCredential:education.map(name=>({'@type':'EducationalOccupationalCredential',name})),award:honors,knowsAbout:known,sameAs:scholarLinks};
+const zhProfileUpdated='2026-12-21';
+const zhProfilePaths=new Set(['/zh/','/zh/cv/']);
+const profileSources=[
+  'https://www.linkedin.com/posts/chalianwar_today-xinran-wang-passed-the-final-defense-activity-7501682265173876736-BAMA',
+  'https://chalianwar.github.io/lab/',
+  'https://grad.umn.edu/news-events/news-overview/2025-2026-doctoral-dissertation-fellows'
+];
 const files=new Map();
 function metadata({zh,kind,title,description,url}) {
   const lang=zh?'zh-CN':'en',profile=kind==='home';
   const data={'@context':'https://schema.org','@type':profile?'ProfilePage':kind==='cv'?'AboutPage':'CollectionPage','@id':url+'#page',url,name:title,description,inLanguage:lang};
+  if (zhProfilePaths.has(url.slice(root.length))) {
+    data.dateModified=zhProfileUpdated;
+    data.citation=profileSources;
+  }
   if(profile) data.mainEntity={...identity,description};
   else if(kind==='cv') {
     data.mainEntity=identity;
@@ -113,7 +124,7 @@ for(const zh of [false,true]) {
   const cvPapers='<section id="papers"><h2>'+t('Publications','学术论文')+'</h2><a href="'+pub+'">'+t('Search all '+papers.length+' publications','检索全部 '+papers.length+' 篇论文')+' →</a><ol class="compact">'+yearOrder.map(p=>'<li><a href="'+pub+'#'+p.id+'">'+esc(p.title)+'</a> <span>'+p.venue+' '+p.year+presentation(p)+'</span></li>').join('')+'</ol></section>';
   const cvTalks=readFileSync('includes/talks.'+(zh?'zh':'en')+'.html','utf8').trim();
   assert(cvTalks.startsWith('<section id="talks">') && cvTalks.includes('<dt>2026</dt>') && cvTalks.includes('<dt>2020</dt>'));
-  subpage('cv',name+t(' | Curriculum Vitae | Trustworthy AI','｜个人简历｜可信人工智能'),
+  subpage('cv',name+t(' | Curriculum Vitae | Trustworthy AI','｜学术简历｜明尼苏达大学计算机科学博士 · 可信人工智能'),
     t('CV of Xinran Wang (王欣然), University of Minnesota PhD and Doctoral Dissertation Fellow. Research leadership, teaching, student mentoring and honors.',cvIntro),
     heading(t('Curriculum vitae','学术简历'),cvIntro)+'<div class="cv-actions">'+downloads+'<span>'+t('December 2026','2026 年 12 月版')+'</span></div>'+
     '<div class="textlinks"><a href="mailto:wang8740@umn.edu">wang8740@umn.edu</a><a href="'+scholar+'">Google Scholar</a><a href="'+pub+'">'+t('Publications','论文目录')+'</a></div>'+
@@ -128,6 +139,9 @@ for(const [path,html] of files) {
   for(const p of papers.filter(p=>p.presentationUrl)) {
     assert(html.includes('href="'+p.presentationUrl+'"'),path+' missing presentation link for '+p.id);
   }
+  if(zhProfilePaths.has(path)) {
+    for(const source of profileSources) assert(html.includes('href="'+source+'"'),path+' missing profile source '+source);
+  }
   unique(Array.from(html.matchAll(/ id="([^"]+)"/g),m=>m[1]));
   assert(html.includes('href="'+root+path+'" rel="canonical"'));
   for(const [,ref] of html.matchAll(/(?:href|src)="([^"]+)"/g)){
@@ -141,7 +155,7 @@ for(const [path,html] of files) {
   writeFileSync(target(path),html);
 }
 writeFileSync('dist/robots.txt','User-agent: *\nAllow: /\n\nSitemap: '+root+'/sitemap.xml\n');
-writeFileSync('dist/sitemap.xml','<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'+urls.map(path=>'  <url><loc>'+root+path+'</loc></url>').join('\n')+'\n</urlset>\n');
+writeFileSync('dist/sitemap.xml','<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'+urls.map(path=>'  <url><loc>'+root+path+'</loc>'+(zhProfilePaths.has(path)?'<lastmod>'+zhProfileUpdated+'</lastmod>':'')+'</url>').join('\n')+'\n</urlset>\n');
 const leadershipText=path=>htmlText(files.get(path).match(/<section id="research-leadership">[\s\S]*?<\/h2>([\s\S]+?)<\/section>/)[1]);
 const facts=[
   '# Xinran Wang (王欣然)','',
@@ -155,6 +169,7 @@ const facts=[
   '', '[Fellowship details from the University of Minnesota Graduate School](https://grad.umn.edu/funding/current-students/doctoral-dissertation-fellowship)',
   '', '## Dissertation nomination','', 'In 2026, Minnesota Computer Science and Engineering recommended her dissertation for the ACM Doctoral Dissertation Award. This was a nomination only.','',
   '## Research independence and leadership / 独立科研与学术领导力','',leadershipText('/'),'',leadershipText('/zh/'),'',
+  '[博士答辩与研究贡献 · Ali Anwar]('+profileSources[0]+') · [DMLSys 实验室毕业生]('+profileSources[1]+') · [明尼苏达大学研究生院博士论文奖学金获奖名单]('+profileSources[2]+')','',
   '## Teaching and advising','', 'Teaching assistant for five statistics courses at Minnesota. Guest lecture in CSCI 8735 and teaching materials for generative AI. Mentored four master’s students and about five undergraduates at Minnesota, and three undergraduates at ITU in Pakistan.','',
   '## Publications','',papers.length+' publications including journals, conferences, workshops and Findings. The first three below are selected first-author works.','',
   ...papers.map(p=>'- ['+p.title+']('+p.url+') — '+p.venue+' '+p.year+presentation(p,true)), ''
