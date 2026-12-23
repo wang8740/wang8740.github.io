@@ -1,37 +1,21 @@
-# 👋 Xinran Wang — Personal Homepage
+# Xinran Wang · 王欣然
 
-This repository contains the source code for my personal website.
+[English homepage](https://wang8740.github.io/) · [中文主页](https://wang8740.github.io/zh/) · [Academic CV](https://wang8740.github.io/cv/) · [中文简历](https://wang8740.github.io/zh/cv/) · [Publications](https://wang8740.github.io/publications/) · [ORCID](https://orcid.org/0000-0003-1120-8248)
 
-🔗 Live site: https://wang8740.github.io
+I am a Senior AI Scientist at Optum, part of UnitedHealth Group, and hold a PhD in Computer Science from the University of Minnesota. I study trustworthy AI, with a focus on language model post-training, risk evaluation and human oversight.
 
----
+我在美国联合健康集团 Optum 开发可信医疗 AI 系统。博士期间，我主导了实验室的大语言模型对齐研究，关注两个问题。模型能否同时满足多项目标？平均分又会掩盖哪些严重错误？
 
-## 🌟 About Me
+## Selected research
 
-I am a researcher working in machine learning and AI, with interests in:
-- Trustworthy and Responsible AI
-- Large Language Models and Alignment
+| First-author paper | Research question | Conference |
+| --- | --- | --- |
+| [MAP](https://github.com/wang8740/MAP) | Which targets for helpfulness and safety can a model meet together? | [ICLR 2025 Oral](https://iclr.cc/virtual/2025/oral/31865) |
+| [Beyond Expectations](https://proceedings.neurips.cc/paper_files/paper/2025/hash/f32edb64f7f18df0442e5b55bdfefd43-Abstract-Conference.html) | How can training improve low-scoring responses that an average can hide? | [NeurIPS 2025 Spotlight](https://neurips.cc/virtual/2025/poster/118057) |
 
-This site serves as a place to share my background, experience, projects, and contact information.
+I was selected for Rising Stars in EECS and received the University of Minnesota’s [Doctoral Dissertation Fellowship](https://grad.umn.edu/news-events/news-overview/2025-2026-doctoral-dissertation-fellows).
 
----
-
-## 📌 What You'll Find on the Website
-
-- Professional background and CV
-- Research interests and publications
-- Selected projects and technical work
-- Talks, presentations
-- Ways to get in touch
-
----
-
-## Corrections and Feedback
-
-If you notice any typos, errors, or outdated information on the website, I would greatly appreciate your feedback.  
-Please feel free to contact me at **wang8740@umn.edu**.
-
----
+For research questions, collaborations and corrections, contact [wang8740@umn.edu](mailto:wang8740@umn.edu).
 
 ## License
 

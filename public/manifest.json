@@ -1,7 +1,7 @@
 {
-  "name": "Xinran Wang Portfolio",
-  "short_name": "Portfolio",
-  "description": "Academic Portfolio - Xinran Wang",
+  "name": "Xinran Wang 王欣然",
+  "short_name": "Xinran Wang",
+  "description": "Trustworthy AI, LLM post-training and risk evaluation · 可信人工智能研究、论文与简历",
   "start_url": "/",
   "display": "standalone",
   "background_color": "#ffffff",
