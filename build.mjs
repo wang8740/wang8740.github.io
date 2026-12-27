@@ -44,8 +44,9 @@ const identity={'@type':'Person','@id':root+'/#person',name:'Xinran Wang',altern
 const zhProfileUpdated='2026-12-21';
 const zhPages=new Set(['/zh/','/zh/cv/','/zh/publications/']);
 const profilePaths=new Set(['/','/cv/','/zh/','/zh/cv/']);
+const defenseSource='https://www.linkedin.com/posts/chalianwar_today-xinran-wang-passed-the-final-defense-activity-7501682265173876736-BAMA';
+const defenseExcerpt='Xinran led our work on LLM alignment, including MAP (ICLR 2025 oral) and Quantile-Guided Alignment (NeurIPS 2025 spotlight)';
 const profileSources=[
-  'https://www.linkedin.com/posts/chalianwar_today-xinran-wang-passed-the-final-defense-activity-7501682265173876736-BAMA',
   'https://chalianwar.github.io/lab/',
   'https://grad.umn.edu/news-events/news-overview/2025-2026-doctoral-dissertation-fellows'
 ];
@@ -54,7 +55,7 @@ function metadata({zh,kind,title,description,url}) {
   const lang=zh?'zh-CN':'en',profile=kind==='home';
   const data={'@context':'https://schema.org','@type':profile?'ProfilePage':kind==='cv'?'AboutPage':'CollectionPage','@id':url+'#page',url,name:title,description,inLanguage:lang};
   if(zh) data.dateModified=zhProfileUpdated;
-  if(profile || kind==='cv') data.citation=profileSources;
+  if(profile || kind==='cv') data.citation=[defenseSource,...profileSources];
   if(profile) data.mainEntity={...identity,description};
   else if(kind==='cv') {
     data.mainEntity=identity;
@@ -92,7 +93,8 @@ for(const zh of [false,true]) {
   const homeDesc=raw.match(/<meta content="([^"]+)" name="description"/)[1];
   const head=raw.split('</head>')[0];
   const nav=raw.match(/<header>[\s\S]+?<\/header>/)[0];
-  const footer=raw.match(/<footer[\s\S]+?<\/footer>/)[0];
+  const footer=raw.match(/<footer[\s\S]+?<\/footer>/)[0]
+    .replace(/<a class="recent-notes"[^>]*>[^<]*<\/a>/,'');
   files.set(home,raw.replace('</head>',metadata({zh,kind:'home',url:root+home,title:homeTitle,description:homeDesc})+'</head>'));
   function subpage(kind,title,desc,content) {
     const suffix=kind+'/',local=home+suffix,url=root+local;
@@ -135,6 +137,7 @@ for(const zh of [false,true]) {
     history+section('awards')+cvPapers+section('research-leadership')+section('teaching')+cvTalks+section('leadership'));
 }
 const urls=[...files.keys(),enPDF,zhPDF];
+const sitemapUrls=[...urls,'/desktop-agents/'];
 const target=path=>'dist'+path+(path.endsWith('/')?'index.html':'');
 rmSync('dist',{recursive:true,force:true});
 cpSync('public','dist',{recursive:true});
@@ -149,6 +152,7 @@ for(const [path,html] of files) {
   }
   assert(html.includes('href="'+orcid+'" rel="me"'),path+' missing ORCID link');
   if(profilePaths.has(path)) {
+    assert(html.includes(JSON.stringify(defenseSource)),path+' missing defense citation');
     for(const source of profileSources) assert(html.includes('href="'+source+'"'),path+' missing profile source '+source);
   }
   unique(Array.from(html.matchAll(/ id="([^"]+)"/g),m=>m[1]));
@@ -164,7 +168,7 @@ for(const [path,html] of files) {
   writeFileSync(target(path),html);
 }
 writeFileSync('dist/robots.txt','User-agent: *\nAllow: /\n\nSitemap: '+root+'/sitemap.xml\n');
-writeFileSync('dist/sitemap.xml','<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'+urls.map(path=>'  <url><loc>'+root+path+'</loc>'+(zhPages.has(path)?'<lastmod>'+zhProfileUpdated+'</lastmod>':'')+'</url>').join('\n')+'\n</urlset>\n');
+writeFileSync('dist/sitemap.xml','<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'+sitemapUrls.map(path=>'  <url><loc>'+root+path+'</loc>'+(zhPages.has(path)?'<lastmod>'+zhProfileUpdated+'</lastmod>':'')+'</url>').join('\n')+'\n</urlset>\n');
 const leadershipText=path=>htmlText(files.get(path).match(/<section id="research-leadership">[\s\S]*?<\/h2>([\s\S]+?)<\/section>/)[1]);
 const facts=[
   '# Xinran Wang (王欣然)','',
@@ -178,7 +182,11 @@ const facts=[
   '', '[Fellowship details from the University of Minnesota Graduate School](https://grad.umn.edu/funding/current-students/doctoral-dissertation-fellowship)',
   '', '## Dissertation nomination','', 'In 2026, Minnesota Computer Science and Engineering recommended her dissertation for the ACM Doctoral Dissertation Award. This was a nomination only.','',
   '## Research independence and leadership / 独立科研与学术领导力','',leadershipText('/'),'',leadershipText('/zh/'),'',
-  '[博士答辩与研究贡献 · Ali Anwar]('+profileSources[0]+') · [DMLSys 实验室毕业生]('+profileSources[1]+') · [明尼苏达大学研究生院博士论文奖学金获奖名单]('+profileSources[2]+')','',
+  '> “'+defenseExcerpt+'”','',
+  '— [Ali Anwar](https://chalianwar.github.io/), Xinran Wang’s Ph.D. advisor. Excerpt from his [public note after her dissertation defense]('+defenseSource+').','',
+  '[DMLSys 实验室毕业生]('+profileSources[0]+') · [明尼苏达大学研究生院博士论文奖学金获奖名单]('+profileSources[1]+')','',
+  '## Research notes','',
+  '- [Can an open model match Skydive on desktop tasks?]('+root+'/desktop-agents/) — Interactive OSWorld-50 analysis by Xinran Wang, Jin Du and Xun Xian.','',
   '## Teaching and advising','', 'Teaching assistant for five statistics courses at Minnesota. Guest lecture in CSCI 8735 and teaching materials for generative AI. Mentored four master’s students and about five undergraduates at Minnesota, and three undergraduates at ITU in Pakistan.','',
   '## Publications','',papers.length+' publications including journals, conferences, workshops and Findings. The first three below are selected first-author works.','',
   ...papers.map(p=>'- ['+p.title+']('+p.url+') — '+p.venue+' '+p.year+presentation(p,true)+(p.authors[0]==='Xinran Wang'?' · First author / 第一作者':'')+'\n  '+p.authors.join(', ')+(p.doi?' · [DOI](https://doi.org/'+p.doi+')':'')), ''

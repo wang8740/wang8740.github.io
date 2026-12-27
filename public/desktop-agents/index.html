@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="Can an open model match Skydive on desktop tasks? Compare scores and time, replay real desktop actions, and see what written instructions change.">
+<title>Can an open model match Skydive on desktop tasks? | Xinran Wang</title>
+<link rel="canonical" href="https://wang8740.github.io/desktop-agents/">
+<meta name="author" content="Xinran Wang, Jin Du, Xun Xian">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Can an open model match Skydive on desktop tasks?">
+<meta property="og:description" content="On OSWorld-50, Qwen4 with written rules and a short wait scored 87.72. Skydive Default scored 87.6 in a separate evaluation. Watch the agent work.">
+<meta property="og:url" content="https://wang8740.github.io/desktop-agents/">
+<meta property="og:image" content="https://wang8740.github.io/desktop-agents/slide.webp">
+<link rel="stylesheet" href="style.css"><script defer src="evidence.js"></script><script defer src="app.js"></script>
+</head>
+<body><a class="skip" href="#demos">Skip to replays</a>
+<nav class="wrap" aria-label="Article"><a class="brand" href="../"><span aria-hidden="true">←</span> Xinran Wang</a>
+<div class="navlinks"><a href="#demos">Replays</a><a href="#paired">Trials</a><a href="#study">Findings</a><a href="#methods" class="paper">Methods</a></div></nav>
+<main class="wrap" id="top">
+<header>
+<div><h1>Can an open model match <em>Skydive</em> on desktop tasks?</h1>
+<p>We gave Qwen4 written rules for using desktop apps and time to check the screen. Without retraining, it came within a fraction of a point of Skydive’s default score, taking 6.3 seconds longer per task.</p>
+<div class="authors">Xinran Wang <span>·</span> Jin Du <span>·</span> Xun Xian</div>
+<div class="credit">Interactive article in collaboration with <a href="https://github.com/AIScientists-Dev">AIScientists-Dev</a></div></div>
+<div class="compare">
+<table><caption>OSWorld-50 <span>Mean per task</span></caption>
+<thead><tr><th scope="col">Desktop agent</th><th scope="col">Score / 100</th><th scope="col">Time</th></tr></thead>
+<tbody><tr><th scope="row">Qwen4 <small>Revised rules + wait</small></th><td>87.72</td><td>27.0<span> s</span></td></tr>
+<tr><th scope="row">Skydive <small>Default</small></th><td>87.6</td><td>20.7<span> s</span></td></tr></tbody></table>
+<div class="compareNote">We developed the rules on these tasks. Our score averages two rounds with a 3,000-token reply limit. <a href="https://cmu-l3.github.io/blog/2026/flashcua/">CMU reported Skydive’s results</a> in a separate setup. <a href="#methods">See all settings</a>.</div>
+</div></header>
+<noscript><style>#demos,.trace,.panel,.guess,#paired,.navlinks a:not(.paper){display:none}button.inline{color:inherit;text-decoration:none;cursor:auto}</style>
+<p>The interactive controls need JavaScript. Watch the earlier engineering replays directly in your browser.</p>
+<p><a href="slide.mp4">Slide edit (pass)</a> · <a href="miss.mp4">Slide edit (miss)</a> · <a href="calc.mp4">Mark weekends</a> · <a href="table.mp4">Insert a table</a></p></noscript>
+<section id="demos" aria-label="Recorded desktop examples and separate scored results">
+<div class="tabs" role="group" aria-label="Task">
+<button data-task="slide" aria-pressed="true"><span>01</span>Format a slide</button><button data-task="calc" aria-pressed="false"><span>02</span>Mark weekends</button><button data-task="table" aria-pressed="false"><span>03</span>Insert a table</button>
+</div>
+<div class="showcase">
+<div class="viewer" id="viewer" role="region" aria-label="Recorded screen samples">
+<div class="viewerTop"><b><i></i> Desktop replay</b><label id="choice"><span class="sr">Slide example</span><select id="clip" aria-label="Choose an earlier slide recording"><option value="slide">Passed · 25.0 s</option><option value="miss">Missed · 18.5 s</option></select></label><span id="recordTime"></span></div>
+<div class="stage" id="stage" role="button" tabindex="0" aria-label="Play or pause desktop frames">
+<video id="frame" width="1920" height="1080" poster="slide.webp" preload="auto" muted playsinline disablepictureinpicture aria-label="Real desktop screenshots in observation order"></video><canvas width="1920" height="1080" id="cover" hidden aria-hidden="true"></canvas><span id="ring" hidden></span><div id="wait" hidden>Loading replay…</div><div class="restart" id="replayHint" hidden>↻ &nbsp; Replay</div>
+</div>
+<div class="console">
+<div class="narration" id="narration"></div><div class="actions"><span id="step"></span><span id="action"></span><span class="spacer"></span><button id="overlay" aria-pressed="true">Click marks on</button></div>
+<input type="range" min="0" value="0" step="0.001" id="seek" aria-label="Seek through desktop recording">
+<div class="controls"><button class="play" id="play" aria-label="Play recording">▶</button><button id="prev" aria-label="Previous recorded frame" title="Previous frame">❮</button><button id="next" aria-label="Next recorded frame" title="Next frame">❯</button><output id="timer"></output><span class="spacer"></span>
+<select aria-label="Playback speed" id="rate"><option value="0.5">0.5×</option><option value="1" selected>1×</option><option value="2">2×</option><option value="4">4×</option></select>
+<button id="large" aria-label="Expand player" title="Expand player"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M3 10V4h6m6 0h6v6m0 4v6h-6m-6 0H3v-6" stroke="currentColor" stroke-width="2" fill="none"/></svg></button></div>
+</div></div>
+<div id="scorecard">
+<div class="caps"><span class="pin"></span> Full credit in 7 trials · original rules</div>
+<h2 id="caseTitle"></h2><p id="request"></p>
+<div class="rounds" id="rounds"></div>
+<p id="take"></p><a href="#paired" id="inspect">Compare the seven rounds →</a>
+</div></div>
+<div class="evidenceNote"><strong>Two sets of runs</strong><span id="sourceLabel"></span></div>
+</section>
+<section class="essay article" id="paired">
+<div class="caps"><span class="pin"></span> Trial records &nbsp; / &nbsp; OSWorld-50</div>
+<h2>What did the agent actually do?</h2>
+<p>In the main experiment we held the model and software fixed and changed only the written guidance and how we selected it. Pick a round to replay the two action logs on the same clock. The two runs share a task and desktop seed. Each tick marks a recorded request to the desktop. The evaluator scored the result after the run ended.</p>
+</section>
+<section class="trace" aria-label="Paired log replay">
+<div class="row"><div><div class="caps">Log animation · no screen footage</div><h3 id="pairTitle"></h3></div><label class="pick"><span class="sr">Task for log replay</span><select id="taskPick" aria-label="Task for log replay"><option value="slide">Format a slide</option><option value="calc">Mark weekends</option><option value="table">Insert a table</option></select></label></div>
+<div class="row pairbar"><div id="picks" role="group" aria-label="Round number"></div><span class="mono" id="seed"></span></div>
+<div id="lanes"></div>
+<div class="traceControls"><button id="tracePlay">▶ Play both</button><input type="range" min="0" step=".001" value="0" id="traceSeek" aria-label="Seek action logs"><output id="traceTime"></output><select id="traceRate" aria-label="Log playback speed"><option value="1">1×</option><option selected value="4">4×</option><option value="12">12×</option><option value="30">30×</option></select></div>
+<div id="insight"></div>
+</section>
+<article class="essay">
+<h2>One shade apart</h2>
+<p>Consider the orange text in <button class="inline" data-jump="1">slide round 1</button>. The baseline typed <span class="hex" style="--chip:#ff7f00">#FF7F00</span>. With the rules, it typed <span class="hex" style="--chip:#ff8000">#FF8000</span>. The green channel differs by one level out of 256. Can you see it?</p>
+<div class="guess" id="guess"><div class="row"><strong>Which orange did the rule specify?</strong><button id="again" hidden>Shuffle ↻</button></div>
+<div class="swatches"><button aria-label="Choose swatch A">A</button><button aria-label="Choose swatch B">B</button></div><div id="answer" aria-live="polite">Select a swatch to reveal both codes.</div></div>
+<p>That difference is a clue. It cannot explain the whole result. In <button class="inline" data-jump="2">round 2</button>, both agents typed the same orange code and only one passed. An input log tells us what was typed. It cannot tell us whether the intended text was selected or whether the file was saved correctly.</p>
+<h3>What we changed</h3>
+<p>We used <a href="https://cmu-l3.github.io/blog/2026/flashcua/">CMU’s FlashCUA</a> to run Qwen4-35B-A3B on one B300. The model weights and desktop adapter stayed fixed. Before the first action, we added 228 words of general guidance and selected extra instructions based on the app or the request.</p>
+<blockquote>Find the last row once with Ctrl+End and read the Name Box.<cite>One instruction for LibreOffice Calc</cite></blockquote>
+<p>We wrote the rules after inspecting failures on 50 development tasks. The agent earned full credit in all seven rounds on 25 tasks with rules, up from 15 without them. We tested the whole bundle, including how it chooses instructions. To see whether it helped elsewhere, we looked at 192 other tasks.</p>
+</article>
+<section class="essay article" id="study"><div class="caps"><span class="pin"></span> 192 additional tasks &nbsp; / &nbsp; 484 pairs</div>
+<h2>Would it work twice?</h2>
+<p>Imagine an agent that finishes half your requests each week. It could finish the same half every time, or it could alternate between two halves. Only the first pattern lets you count on a particular report arriving two weeks in a row.</p>
+<p>For each task, we counted the fraction of distinct pairs of runs that both earned full credit under the same condition. We then gave every task equal weight.</p></section>
+<section class="panel" aria-label="Repeated full credit">
+<div class="row"><h3>Full credit on both runs</h3><select id="subset" aria-label="Filter tasks by feasibility"><option value="both">All 192 tasks</option><option value="0">178 feasible</option><option value="1">14 infeasible</option></select></div>
+<div class="stats"><div><small>Base</small><output id="pbase"></output></div><div><small>With rules</small><output id="prule"></output></div><div><small>Difference</small><output id="pgain"></output></div></div>
+<div id="interval"></div>
+<div id="matrix" aria-hidden="true"></div>
+<div class="legend" id="counts" aria-live="polite"></div><p class="caption">Each segment counts tasks by how often they earned full credit twice with rules compared with the baseline. Differences use unrounded values.</p>
+</section>
+<article class="essay">
+<p>Of the 6.08 points gained on the 192 tasks, 5.73 came from more frequent individual successes and 0.35 from lower disagreement between runs.</p>
+<h3>When saying no earns full credit</h3>
+<p>Fourteen requests were impossible in this environment. Correct refusals accounted for 43% of the gain in <em>mean score</em>, a measure that also gives partial credit. Among the 178 feasible tasks, the estimated gain in two full scores was 4.40 points. Its 95% interval includes zero.</p>
+</article>
+<section class="essay article" id="timing">
+<div class="caps"><span class="pin"></span> Completion by deadline</div><h2>What if you only have a minute?</h2><p>Move the deadline or play the first two minutes. Each step up counts a run that received full credit by that time, including correct refusals. The two lines cover the same 192 tasks.</p></section>
+<section class="panel" aria-label="Full credit by elapsed time">
+<div class="metricRow"><span class="key">Base <b id="base"></b></span><span class="key teal">With rules <b id="rules"></b></span><output id="diff"></output></div>
+<svg id="plot" viewBox="0 0 680 250" role="img" aria-label="Cumulative rates of full credit. At sixty seconds the gain is 4.69 points."></svg>
+<div class="traceControls"><button id="deadlinePlay">▶ Play</button><input id="deadline" type="range" min="0" max="120" value="60" step=".1" aria-label="Completion deadline in seconds"><output id="clock"></output><span class="mono">10×</span></div>
+<div class="jumpbar"><span>Jump to</span><button data-time="10">10 s</button><button data-time="30">30 s</button><button data-time="60">60 s</button><button data-time="120">120 s</button></div>
+</section>
+<article class="essay">
+<p>At one minute the rules led by 4.69 points. Among the 286 pairs where both runs eventually succeeded, the advantage canceled out after weighting by task. The entire lead came from pairs in which only one run succeeded.</p>
+<h3>What to ask before delegating</h3>
+<p>How often will the right file arrive twice before the deadline? Count that separately from the requests the agent correctly declines.</p>
+<h2 id="methods">How the comparisons work</h2>
+<p>The opening comparison uses a later version of our agent. We revised instructions about paths, text selection and concise replies. Before submitting, the agent could wait up to about six seconds for the screen to stabilize. The seven-round study above tested the original rules without that extra check.</p>
+<div class="tableWrap"><table class="allScores"><caption>OSWorld-50 · Mean score and time per task</caption>
+<thead><tr><th scope="col">Configuration</th><th scope="col">Score</th><th scope="col">Seconds</th></tr></thead>
+<tbody><tr><th scope="row">Base · 7 rounds</th><td>71.05</td><td>33.1</td></tr>
+<tr><th scope="row">Original rules · 7 rounds</th><td>83.07</td><td>32.8</td></tr>
+<tr><th scope="row">Revised + wait · 1,500 tokens</th><td>86.62</td><td>27.7</td></tr>
+<tr><th scope="row">Revised + wait · 3,000 tokens</th><td>87.72</td><td>27.0</td></tr></tbody>
+<tbody><tr><th scope="row">Skydive Default</th><td>87.6</td><td>20.7</td></tr>
+<tr><th scope="row">Skydive Fastest</th><td>88.3</td><td>13.0</td></tr>
+<tr><th scope="row">FlashCUA with Qwen4</th><td>75.8</td><td>16.1</td></tr></tbody></table></div>
+<p class="methodNote">Each revised setting used two rounds. Scores were 87.62 and 85.62 at 1,500 tokens per reply, then 85.81 and 89.62 at 3,000. The four-round mean was 87.17. The last three rows come from <a href="https://cmu-l3.github.io/blog/2026/flashcua/">CMU’s FlashCUA report</a>. The setups differ, so the small gap in mean score does not establish equivalence.</p>
+<details><summary>How we paired and scored runs</summary>
+<p>We matched runs by task, request and desktop seed. The 50 development tasks had seven rounds. Of the other 192 tasks, 50 had four rounds and 142 had two. In total, 834 matched pairs yielded 1,668 scored runs. A task with <i>s</i> full scores in <i>R</i> runs contributes <i>s(s−1) / [R(R−1)]</i> to the two-run estimate. We resampled paired tasks within sets 100,000 times for the intervals.</p>
+</details>
+<details><summary>Where the replays and scores come from</summary>
+<p>The first player shows timestamped observations from an earlier engineering comparison. The video holds each screenshot until the next observation finishes, rounded up to the next 30 fps frame. The original observations are discrete. We added explanatory captions and kept the original timing at 1×. A click ring marks the recorded position at request arrival. We show the first screenshot from time zero. You can turn the rings off. All examples are silent.</p>
+<p>The second player uses the formal study’s logs. Each lane shows step requests on the task clock, with grouped inputs sharing one tick. The score appears as a separate outcome. Some requests timed out at 300 seconds yet earned credit during evaluation. Timings include finalization and exclude provisioning.</p>
+<p><a href="observations.csv" download>Frame times and source hashes</a> · <a href="evidence.js" download>Chart and replay data</a></p></details>
+<div class="ref"><div class="caps">The paper</div><h3>How Written Rules Affect Instruction Following in Desktop Agents</h3>
+<div class="caption">Xinran Wang, Jin Du and Xun Xian</div></div>
+</article></main>
+<footer class="wrap"><a href="#top">Back to top ↑</a><a href="../">Xinran Wang’s homepage ↗</a></footer>
+</body></html>

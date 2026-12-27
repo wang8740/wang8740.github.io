@@ -151,11 +151,6 @@ nav{gap:clamp(15px,2vw,28px)}
 #publications article p{max-width:80ch;text-wrap:pretty}
 #research-leadership p{max-width:80ch;text-wrap:pretty}
 #research-leadership p+p{margin-top:12px}
-.advisor-note{margin:21px 0 0;padding:0 0 0 1em;border-left:2px solid var(--accent);max-width:78ch}
-.advisor-note blockquote{margin:0;color:var(--ink)}
-.advisor-note figcaption{margin-top:7px;font-size:.9em;line-height:1.65}
-#future-research{margin-top:24px}
-#future-research h3{color:var(--accent);font-size:22px;margin:0 0 8px}
 #cv a[href="https://chalianwar.github.io/"]{text-decoration:underline;text-decoration-color:#873c2766}
 #cv a[href="https://chalianwar.github.io/"]:hover{text-decoration-color:currentColor}
 html[lang=zh-CN] #research-leadership p{line-height:1.78}
@@ -228,6 +223,12 @@ article:target,.papers li:target,#awards .row:target{box-shadow:-3px 0 var(--acc
 .footlinks{margin-bottom:16px}
 .footlinks span,.cv-actions span{font-size:14px}
 .footlinks span{margin-left:auto}
+.footlinks .recent-notes{color:var(--body);font-weight:500}
+.footlinks .recent-notes:hover{color:var(--accent)}
+@media(max-width:610px){
+  body:not(.subpage) .footlinks{font-size:clamp(13px,4vw,16px);gap:8px clamp(10px,3.4vw,20px)}
+  body:not(.subpage) .footlinks span{flex-basis:100%}
+}
 :lang(zh-CN) body{font-family:-apple-system,BlinkMacSystemFont,Arial,var(--hei)}
 html[lang=zh-CN] :is(h1,h2,h3,.featured-honors strong,.brand,.all-work){font-family:Source,Georgia,var(--song)}
 html[lang=zh-CN] #about p{font:400 19px/1.8 Source,Georgia,var(--song);letter-spacing:.012em}
@@ -346,9 +347,6 @@ html[lang=zh-CN][data-face=kai] main :is(p,dd,li){font-size:18px}
   #about .contacts{column-gap:18px}
 }
 
-.source-note{margin:6px 0 0;font-size:.9em}
-.source-note summary{cursor:pointer;color:var(--accent);width:fit-content}
-.source-note p{margin:6px 0 0}
 @media(max-width:424px){
   #about .contacts{display:grid;grid-template-columns:repeat(4,max-content);justify-content:start;gap:5px clamp(10px,4vw,18px)}
   #about .contacts a:first-child{grid-column:1/-1}
