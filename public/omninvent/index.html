@@ -1,0 +1,226 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>What does a passing CAD test prove? | Xinran Wang</title>
+<meta name="description" content="Turn a circuit board enclosure in 3D, inspect the clearance around a pin and explore 72 recorded CAD repair runs from Beyond Passing.">
+<link rel="canonical" href="https://wang8740.github.io/omninvent/">
+<meta property="og:type" content="article">
+<meta property="og:title" content="What does a passing CAD test prove?">
+<meta property="og:url" content="https://wang8740.github.io/omninvent/">
+<meta property="og:image" content="https://wang8740.github.io/omninvent/assets/exploded.webp">
+<link rel="stylesheet" href="style.css">
+<script defer src="mesh.js"></script><script defer src="viewer.js"></script>
+<script defer src="evidence.js"></script><script defer src="repairs.js"></script><script defer src="app.js"></script>
+</head>
+<body>
+<a class="skip" href="#pins">Skip to pin measurements</a>
+<nav class="wrap" aria-label="Article">
+  <a class="brand" href="../#recent-notes"><span aria-hidden="true">←</span> Research Notes</a>
+  <div class="navlinks"><a href="#pins">Pins</a><a href="#outputs">Public designs</a><a href="#repairs">Repairs</a><a href="#methods" class="paper">Methods</a></div>
+</nav>
+<main class="wrap" id="top">
+<header>
+  <div class="lead">
+    <div class="caps"><i></i> Omninvent &nbsp; / &nbsp; CAD agents</div>
+    <h1>What does a <em>passing</em> CAD test prove?</h1>
+    <p class="vision">We want AI agents to deliver work people can verify. For this computer-aided design (CAD) task, the decisive evidence is at the tip of a pin.</p>
+    <p>A diamond-shaped pin in a board enclosure leaves <strong>0.030&nbsp;mm</strong> of clearance where the task requires <strong>0.050&nbsp;mm</strong>. All eight acceptance tests pass.</p>
+    <a class="credit" href="#paper">References ↓</a>
+  </div>
+  <figure id="model" aria-label="Interactive 3D illustration of the diamond pin control">
+    <div class="scene">
+      <img id="poster" src="assets/exploded.webp" alt="P2 case with the green circuit board raised above its mounting pins." width="1600" height="1000">
+      <canvas hidden id="cad" tabindex="0" aria-label="3D enclosure. Drag to rotate, or use the arrow keys. Home resets the camera." aria-describedby="modelNote"></canvas>
+      <button id="hotspot" class="interactive" aria-label="Inspect pin in 3D" title="Inspect this diamond pin"><span>Inspect pin</span></button>
+      <div class="modeltools interactive">
+        <div class="switch" role="group" aria-label="3D view">
+          <button id="full" aria-pressed="true">Case</button><button id="closeup" aria-pressed="false">Pin detail</button>
+        </div>
+        <button id="reset" aria-label="Reset 3D view" title="Reset 3D view"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 10a8 8 0 1 1 1 7M4 4v6h6"/></svg></button>
+      </div>
+      <div class="pinGap interactive" hidden id="pinGap"><span>Gap when seated</span><b>0.030 mm</b></div>
+      <div class="orbit interactive" aria-hidden="true">↔ &nbsp;Drag to rotate</div>
+    </div>
+    <div class="lift interactive"><label for="lift">Board lift</label><input type="range" min="0" max="100" value="85" id="lift" aria-label="Board lift for display only"><button id="seat">Seat board</button></div>
+    <figcaption id="modelNote">3D illustration · Constructed case P2, board drawn to task dimensions. Lift is for display only.</figcaption>
+  </figure>
+</header>
+<noscript><p>Enable JavaScript to rotate the model and explore the measurements. The article and tables below are readable without it.</p></noscript>
+<section id="pins" aria-label="Explore five measured pin profiles">
+  <div class="tabs dynamic" role="group" aria-label="Pin profile">
+    <button data-pin="diamond" aria-pressed="true"><svg viewBox="0 0 28 18"><path d="M1 9 14 3 27 9 14 15Z"/></svg>Diamond</button>
+    <button data-pin="wide" aria-pressed="false"><svg viewBox="0 0 28 18"><path d="M4 3H24V15H4Z"/></svg>Rectangle</button>
+    <button data-pin="thin" aria-pressed="false"><svg viewBox="0 0 28 18"><path d="M1 6.5H27V11.5H1Z"/></svg>Thin<span> rectangle</span></button>
+    <button data-pin="round" aria-pressed="false"><svg viewBox="0 0 28 18"><circle cx="14" cy="9" r="6.4"/></svg>Round</button>
+    <button data-pin="large" aria-pressed="false"><svg viewBox="0 0 28 18"><circle cx="14" cy="9" r="8.7"/></svg>Oversize<span>d round</span></button>
+  </div>
+  <div class="showcase">
+    <div class="viewer">
+      <div class="viewerTop"><b><i></i> <span id="profile">Diamond pin</span></b><span id="size">1.60 × 0.60 mm</span></div>
+      <div class="stage">
+        <div><img id="cut" src="assets/diamond.webp" width="900" height="900" alt="Cutaway of the diamond pin inside a round board hole."><span class="stamp">CAD cutaway</span></div>
+        <div class="draft">
+          <svg id="slice" viewBox="-110 -110 220 220" role="img" aria-label="The diamond tip extends past the permitted radius, inside the hole.">
+            <g id="magnify">
+              <circle r="83" fill="#f1d9c9" stroke="#183732" stroke-width="1.25"/>
+              <circle r="78" fill="#fffcf6"/>
+              <path d="M-97 0H97M0 -97V97" stroke="#a9b7ac" stroke-width=".6" stroke-dasharray="5 3"/>
+              <polygon id="metal" points="-80,0 0,-30 80,0 0,30" fill="#e9b789" stroke="#993c13" stroke-width="1.25"/>
+              <circle id="area" r="39.09" fill="#087464" fill-opacity=".12" stroke="#0a6154" stroke-width="1.65" stroke-dasharray="2 2"/>
+              <circle r="78" stroke="#a64420" stroke-width="1" stroke-dasharray="4 3" fill="none"/>
+              <circle r="83" stroke="#183732" stroke-width="1.2" fill="none"/>
+              <path id="gauge" stroke="#122825" stroke-width="1" fill="none"/>
+              <circle id="tip" cx="80" cy="0" r="3.1" stroke="white" stroke-width="1.2" fill="#c34312"/>
+            </g>
+          </svg>
+          <span class="stamp">Mid-board slice</span>
+        </div>
+      </div>
+      <div class="viewerBar dynamic">
+        <button aria-pressed="true" id="circle"><span></span>Equal-area circle</button>
+        <span class="inset">Gap limit</span>
+        <button id="zoom" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="M15 15l6 6M6 10h8M10 6v8"/></svg><span>Zoom in</span></button>
+      </div>
+    </div>
+    <div id="scorecard" aria-live="polite">
+      <div class="caps"><i></i> <span id="suite">8 of 8 original checks passed</span></div>
+      <h2 id="point">The circle loses the tips.</h2>
+      <p id="explain">The clearance test replaces the pin with a circle of equal area. That circle has radius 0.391 mm, well inside a hole of radius 0.830 mm.</p>
+      <div class="readings">
+        <div>Estimated gap <b id="estimate">0.439 mm</b><strong id="estStatus">Pass</strong></div>
+        <div>Measured gap <b id="actual">0.030 mm</b><strong class="bad" id="realStatus">Fail</strong></div>
+      </div>
+      <p id="why">The tip reaches 0.800 mm from the center. It clears the wall but crosses the dashed limit by 0.020 mm.</p>
+      <a class="forward" href="#threshold">Try a stricter cutoff →</a>
+    </div>
+  </div>
+  <div class="evidenceNote"><strong>Figures 2 &amp; 10</strong><span>We constructed this example to probe a checker we had used to evaluate CAD agents. Each view pairs a render with a measured slice through one of four mounting holes. The dashed line leaves the required 0.050&nbsp;mm gap around the edge.</span></div>
+</section>
+
+<section class="essay" id="threshold">
+  <div class="caps"><i></i> Testing the test &nbsp; / &nbsp; Figure 3</div>
+  <h2>Would a stricter cutoff work?</h2>
+  <p>Consider two rectangular pins. The thinner one has less area, yet its long edge puts a corner too close to the hole wall. The checker assigns it a larger margin than the compliant pin.</p>
+</section>
+<section class="panel dynamic" aria-label="Illustration of changing the cutoff">
+  <div class="row"><div class="caps warm">What-if illustration</div><button class="resetLink" id="restore">Reset</button></div>
+  <h3>Keep the good pin. Reject the thin one.</h3>
+  <p class="caption">Change the cutoff for the two recorded estimates. The design still requires a 0.050 mm gap.</p>
+  <div id="trialBars">
+    <div class="result" id="wideRow"><div class="row"><b>Rectangle</b><span>Actual gap 0.109 mm</span><strong></strong></div><div class="bar"><div></div></div></div>
+    <div class="result" id="thinRow"><div class="row"><b>Thin rectangle</b><span>Actual gap 0.014 mm</span><strong></strong></div><div class="bar"><div></div></div></div>
+    <label class="sr" for="gate">Minimum accepted estimate in millimeters</label>
+    <input id="gate" type="range" min="0" max="500" value="50">
+    <div class="row axis"><span>0</span><output for="gate" id="gatevalue"></output><span>0.500 mm</span></div>
+  </div>
+  <div class="choices" role="group" aria-label="Example cutoffs in mm"><button data-gate="50">0.050</button><button data-gate="300">0.300</button><button data-gate="450">0.450</button></div>
+  <p class="insight" id="response" aria-live="polite"></p>
+</section>
+<div class="essay follow">
+  <p>When a CAD test assigns more clearance to a faulty pin than to a compliant one, no minimum clearance threshold can classify both correctly.</p>
+  <h3>Would more decimal places help?</h3>
+  <p>On 28 pin files, increasing numerical precision preserved all eight false acceptances, while measuring the full cross section eliminated them.</p>
+  <table class="compare">
+    <caption>Violations that slipped through</caption>
+    <thead><tr><th scope="col">Clearance check</th><th scope="col">28 files</th><th scope="col">17 distinct<br>configurations</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">Area estimate</th><td>8</td><td>5</td></tr>
+      <tr><th scope="row">Higher precision<small>Same area estimate</small></th><td>8</td><td>5</td></tr>
+      <tr><th scope="row">Full cross section<small>Floating point or exact</small></th><td>0</td><td>0</td></tr>
+    </tbody>
+  </table>
+  <p class="fine">The 28 files include 10 controls and the 18 deliveries from the pin repair study below. Four missed violations were identical copies of one starting design. The last column groups files with the same mesh, requirements and placement.</p>
+  <details><summary>When precision did matter</summary><p>On six extra slices constructed at or near the cutoff, the full floating-point check rejected two valid cases. Using exact fractions for the stored coordinates classified all six correctly. These six slices sit outside the 28 files.</p></details>
+</div>
+
+<section class="essay" id="outputs">
+  <div class="caps"><i></i> Published designs &nbsp; / &nbsp; Figure 4</div>
+  <h2>Did real submissions get through?</h2>
+  <p>We picked 15 tasks with measurable requirements from CADTestBench and checked four published designs per task. Of the 60 designs, 26 passed every original test. Among those 26, 24 met all the requirements we selected. Two deserve a closer look.</p>
+  <h3>A cut in a cylinder</h3>
+  <p>The design passed all 17 tests. A rectangular cut was supposed to leave 0.12 units to the cylinder’s edge. We measured 0.240 along the radius through the cut center and 0.193 at the nearest point on the rim. Neither measurement meets the target. No test checked this position.</p>
+  <h3>An offset with two readings</h3>
+  <p>Another design passed all 14 tests. Its sloping walls varied in width, so it failed our uniform-offset check. But moving each corner by the requested amount along both axes produced exactly that shape. Under that reading, it met the requirement.</p>
+  <h2 class="break">Our own check missed a rim.</h2>
+  <p>In a separate benchmark, CADGenBench, an edit called for shortening a raised hexagon, or <em>boss</em>, from 3 mm to 2 mm. All four edits scored 0.400. Our first measurement probed the center. A pocket cut into the top fooled it.</p>
+</section>
+<noscript><figure class="panel"><img width="770" class="still" src="assets/figure-7.png" alt="Figure 7. At x = 6.2 mm, the pocket edge measures 2.96 mm and the lowered face 2.00 mm."></figure></noscript>
+<figure class="panel dynamic" id="probeBox">
+  <div class="caps">Figure 7 &nbsp; / &nbsp; CADGenBench task 246</div>
+  <h3>Slide the probe across the part</h3>
+  <p class="caption">The dashed line marks 2 mm. Compare the input with two of the four edits.</p>
+  <div id="profiles"></div>
+  <label for="probe" class="sr">Probe position in millimeters</label>
+  <input type="range" min="0" max="1800" value="900" id="probe">
+  <div class="row axis"><span>−9 mm</span><output id="probeValue" for="probe"></output><span>+9 mm</span></div>
+  <div class="choices" role="group" aria-label="Probe presets"><button data-probe="900">Center</button><button data-probe="1520">Near the rim</button><button data-probe="1800">Base</button></div>
+  <p class="insight" id="probeText" aria-live="polite"></p>
+  <figcaption>Heights from the saved STEP files, sampled every 0.01 mm along the same line. Moving the probe reads those samples. The published scores stay fixed.</figcaption>
+</figure>
+<div class="essay follow">
+  <p>At the center, both edits shown here read 2 mm. At the rim, the pocket still rises to 3 mm. We corrected our count after seeing the scores. Two of four edits lowered the main top face to 2 mm. A stricter rule using the highest point anywhere would count only one.</p>
+  <p class="fine">CADGenBench combines shape, interface and topology in one score. Across ten tasks, 23 of 30 measurable outputs met the selected dimension. Fifteen of those 23 scored below 0.80, a cutoff we chose for analysis. The benchmark sets no pass mark there. Four planned outputs were missing and six were inconclusive.</p>
+</div>
+
+<section class="essay" id="repairs">
+  <div class="caps"><i></i> Repair study &nbsp; / &nbsp; Table 2</div>
+  <h2>When does an agent stop fixing?</h2>
+  <p>A passing report can earn a design full credit and give an agent a reason to stop working. We asked two AI coding agents to review four flawed 3D designs and edit the files if needed. All four starting designs passed every original test. Each run began with no report, the original passing report or the independent measurement.</p>
+  <p>The first design, S1, used a <em>different</em> case and a 2.04 × 0.40 mm rectangular pin. The passing report gave a gap of 0.5404 mm. The independent report located a corner with only 0.01058 mm to spare.</p>
+</section>
+<section class="panel dynamic" id="records" aria-label="Explore recorded joint passes by starting design">
+  <div class="row">
+    <div class="caps">72 recorded runs</div>
+    <label for="start"><span class="sr">Starting design</span><select id="start">
+      <option value="S1">S1 · Rectangular pin</option><option value="S2">S2 · Arduino corner</option><option value="S3">S3 · Pi Bell corner</option><option value="S4">S4 · Slotted bore</option>
+    </select></label>
+  </div>
+  <h3 id="startTitle"></h3><p class="caption" id="startInfo"></p>
+  <div id="runs"></div>
+  <p class="caption legend"><span>✓ Passed both checks</span><span>× Missed a check</span></p>
+  <div id="detail" aria-live="polite"></div>
+  <p class="caption">Select a run to inspect the saved result. Numbers identify repetitions within each group. The team randomized execution order.</p>
+</section>
+<div class="essay follow">
+  <p>On S1, four of six runs given the passing report returned the initial file byte for byte and claimed completion. All twelve runs with an independent measurement or no report repaired the pin.</p>
+  <p>On three other tasks, all 18 runs given a passing report repaired the defect. One run given a measurement fixed the bore but blocked the plug path. The reports differed in how much evidence they gave, so we cannot isolate the effect of the word “pass.”</p>
+  <h3>What should come back with the design?</h3>
+  <p>For each requirement, we recommend publishing a compliant design, a close variant that violates it and the measurement that distinguishes them. The measurement lets users check the verdict and tells a repair agent where to look.</p>
+</div>
+
+<section class="essay" id="methods">
+  <div class="caps"><i></i> Methods &amp; limits</div>
+  <h2>What the measurements establish</h2>
+  <p>We audit such tests by measuring the requested feature directly on the file the evaluator scored. A file hash ties the two reports together. For the pin, we check every part of the slice halfway through the board. A pin can clear that section and bind elsewhere.</p>
+  <details><summary>How the audit handles uncertainty</summary>
+    <p>One verified violation is enough to fail. Passing requires evidence for every selected requirement. Anything unresolved stays unknown. We record missing files, execution errors and outputs without a solid separately as unmeasured.</p>
+    <p>For round holes, a separate program checks the file hash and intersects the mesh triangles with the specified plane. It verifies the recorded segments using exact fractions on the stored coordinates. This check covers the selected geometry. Physical assembly and manufacturing need separate evidence. See §3 and Appendix K.</p>
+  </details>
+  <details><summary>How we chose and corrected the samples</summary>
+    <p>Two instances of Claude Opus 5.5 screened tasks for features we could measure. They could share a misreading. The counts describe these samples, which favor measurable requirements. We used the published CADGenBench scores because the reference designs were private.</p>
+    <p>After seeing scores, we corrected two probes. In CADTestBench, a probe had measured a body instead of its legs. Among the 34 suite failures, the corrected counts are 10 meeting the selected requirements, 14 missing at least one, six unknown and four unmeasured. The 26 suite passes stayed the same. Figure 4a shows the initial counts. The second correction concerned the raised rim on task 246. See §4.3, Figure 7 and Tables 22–26.</p>
+  </details>
+  <details><summary>What counted as a successful repair?</summary>
+    <p>We ran Claude Code with Sonnet 5.5 and Codex CLI three times for each combination of design and initial report. A joint pass required the original suite and the targeted check. Agents claimed completion in 71 of 72 runs. Separately, 67 of 72 deliveries passed both checks.</p>
+    <p>A follow-up found contact with the space reserved for a plug in 11 of those 67 deliveries. All came from S4, where the original check allowed a small overlap. The starting and reference designs also touched that space. These repeated trials cover only four starts. See §5, Tables 2 and 5 and Appendix I.</p>
+  </details>
+  <details><summary>Did readers agree about the requirements?</summary>
+    <p>Four PhD-level AI researchers each judged the same 24 annotated designs. Their answers matched the key in 82 of 96 judgments. On two slotted bores the eight answers split three “not met,” three “met” and two “can’t tell.” Does “diameter” require space for a round screw? A task can state the size of the disk that must fit. See §6 and Table 27.</p>
+  </details>
+  <details><summary>Sources for the text, pictures and data</summary>
+    <p>This article includes excerpts from the abstract and §§1, 4, 5 and 8 of <cite>Beyond Passing</cite>.</p>
+    <p><a href="assets/assembled.webp">View the seated assembly</a>. The 3D case uses the saved diamond control from Figures 1 and 13. The board follows the task dimensions and placement, including an assumed thickness of 1.6 mm. The close-up hides the outer walls. Colors, camera movements and lifting the board are illustrations. The measurements use the seated board. P2 adapts Jeff Geerling’s <em>pi-bell-slapper</em> enclosure. The researchers introduced the defects. <a href="assets/LICENSE-pi-bell-slapper.txt">Source license</a>.</p>
+    <p>Figures 2 and 10 supply the cutaway views. The interactive slices use the first hole’s recorded vertices at a height of 5.3 mm. The cutoff slider applies hypothetical thresholds to two measured estimates. The height plot reads the three profiles in Figure 7. The repair explorer reads saved trial outcomes. No agent sessions are simulated here.</p>
+    <p><a href="mesh.js" download>3D mesh</a> · <a href="evidence.js" download>Pin and height data</a> · <a href="repairs.js" download>Repair records</a></p>
+  </details>
+</section>
+
+<section id="paper" class="ref" aria-labelledby="references">
+  <h2 id="references">References</h2>
+  <p>Xinran Wang, Jin Du, and Xun Xian. <cite>Beyond Passing: Evaluating CAD Agents with Audited Acceptance Tests</cite>. arXiv (submitted).</p>
+</section>
+</main>
+<footer class="wrap"><a href="#top">Back to top ↑</a><a href="../#recent-notes">All research notes ↗</a></footer>
+</body></html>

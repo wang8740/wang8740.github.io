@@ -137,7 +137,7 @@ for(const zh of [false,true]) {
     history+section('awards')+cvPapers+section('research-leadership')+section('teaching')+cvTalks+section('leadership'));
 }
 const urls=[...files.keys(),enPDF,zhPDF];
-const sitemapUrls=[...urls,'/desktop-agents/'];
+const sitemapUrls=[...urls,'/desktop-agents/','/omninvent/'];
 const target=path=>'dist'+path+(path.endsWith('/')?'index.html':'');
 rmSync('dist',{recursive:true,force:true});
 cpSync('public','dist',{recursive:true});
@@ -186,6 +186,7 @@ const facts=[
   '— [Ali Anwar](https://chalianwar.github.io/), Xinran Wang’s Ph.D. advisor. Excerpt from his [public note after her dissertation defense]('+defenseSource+').','',
   '[DMLSys 实验室毕业生]('+profileSources[0]+') · [明尼苏达大学研究生院博士论文奖学金获奖名单]('+profileSources[1]+')','',
   '## Research notes','',
+  '- [What does a passing CAD test prove?]('+root+'/omninvent/) — Interactive Omninvent research note on auditing CAD acceptance tests.','',
   '- [Can an open model match Skydive on desktop tasks?]('+root+'/desktop-agents/) — Interactive OSWorld-50 analysis by Xinran Wang, Jin Du and Xun Xian.','',
   '## Teaching and advising','', 'Teaching assistant for five statistics courses at Minnesota. Guest lecture in CSCI 8735 and teaching materials for generative AI. Mentored four master’s students and about five undergraduates at Minnesota, and three undergraduates at ITU in Pakistan.','',
   '## Publications','',papers.length+' publications including journals, conferences, workshops and Findings. The first three below are selected first-author works.','',
